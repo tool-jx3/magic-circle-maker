@@ -1,0 +1,11 @@
+{
+  "name": "magic-circle-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "대칭·스냅·베지어 경로·타임라인을 지원하는 정적 마법진 및 사인 애니메이션 편집기",
+  "scripts": {
+    "serve": "python -m http.server 8080",
+    "test": "node tests/smoke.mjs"
+  },
+  "license": "MIT"
+}
