@@ -153,16 +153,6 @@
 - GIF·APNG·움직이는 WebP 인코더도 `app.js` 안에 포함되어 있어 CDN을 불러오지 않습니다.
 - 자동 저장은 현재 브라우저의 로컬 저장소만 사용합니다.
 
-## GitHub Pages 배포
-
-이 프로젝트는 빌드 과정이 없는 정적 파일로 구성됩니다.
-
-1. 저장소 루트에 `index.html`, `styles.css`, `app.js`를 올립니다.
-2. GitHub 저장소의 **Settings → Pages**에서 배포할 브랜치와 루트 폴더를 선택합니다.
-3. Pages 주소가 생성되면 그대로 사용할 수 있습니다.
-
-`README_KO.md`, `LICENSE`, `preview.png`는 실행에 필수는 아니지만 함께 보관하는 것을 권장합니다.
-
 ## 파일 구성
 
 ```text
