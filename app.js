@@ -51,27 +51,28 @@ const dom = {
 const ctx = dom.canvas.getContext('2d', { alpha: true, desynchronized: true });
 
 const TOOL_META = {
-  select: { name: '선택', hint: '요소를 드래그하세요. Shift 또는 Ctrl(⌘)+클릭으로 여러 요소를 선택합니다.', cursor: 'default' },
-  pen: { name: '베지어 펜', hint: '클릭은 모서리, 클릭 후 드래그는 곡선입니다. Enter로 완성합니다.', cursor: 'crosshair' },
-  freehand: { name: '자유 획', hint: '마우스나 펜으로 그리면 곡선 제어점으로 정리됩니다.', cursor: 'crosshair' },
-  line: { name: '직선', hint: '시작점에서 끝점까지 드래그하세요.', cursor: 'crosshair' },
-  circle: { name: '원', hint: '중심에서 바깥쪽으로 드래그하세요. Alt를 누르면 시작점이 가장자리가 됩니다.', cursor: 'crosshair' },
-  polygon: { name: '다각형', hint: '중심에서 반지름만큼 드래그하세요.', cursor: 'crosshair' },
-  star: { name: '별', hint: '중심에서 반지름만큼 드래그하세요.', cursor: 'crosshair' },
-  text: { name: '문자·룬', hint: '캔버스를 클릭한 뒤 형태 탭에서 글자를 편집하세요.', cursor: 'text' },
-  pan: { name: '화면 이동', hint: '드래그하여 화면을 옮기고 휠로 확대·축소하세요.', cursor: 'grab' }
+  select: { cursor: 'default' },
+  pen: { cursor: 'crosshair' },
+  freehand: { cursor: 'crosshair' },
+  line: { cursor: 'crosshair' },
+  circle: { cursor: 'crosshair' },
+  polygon: { cursor: 'crosshair' },
+  star: { cursor: 'crosshair' },
+  text: { cursor: 'text' },
+  pan: { cursor: 'grab' }
 };
+const toolName = tool => T(`tool.${tool}.name`);
+const toolHint = tool => T(`tool.${tool}.hint`);
 
 const RUNE_SETS = {
   elder: {
-    label: '고대 푸타르크',
     runes: [
-      ['ᚠ', 'f', 'Fehu', '페후'], ['ᚢ', 'u', 'Uruz', '우루즈'], ['ᚦ', 'th', 'Thurisaz', '투리사즈'], ['ᚨ', 'a', 'Ansuz', '안수즈'],
-      ['ᚱ', 'r', 'Raidho', '라이도'], ['ᚲ', 'k', 'Kenaz', '케나즈'], ['ᚷ', 'g', 'Gebo', '게보'], ['ᚹ', 'w', 'Wunjo', '운요'],
-      ['ᚺ', 'h', 'Hagalaz', '하갈라즈'], ['ᚾ', 'n', 'Nauthiz', '나우디즈'], ['ᛁ', 'i', 'Isa', '이사'], ['ᛃ', 'j/y', 'Jera', '예라'],
-      ['ᛇ', 'ei', 'Eihwaz', '에이와즈'], ['ᛈ', 'p', 'Perthro', '페르스로'], ['ᛉ', 'z', 'Algiz', '알기즈'], ['ᛊ', 's', 'Sowilo', '소윌로'],
-      ['ᛏ', 't', 'Tiwaz', '티와즈'], ['ᛒ', 'b', 'Berkano', '베르카노'], ['ᛖ', 'e', 'Ehwaz', '에와즈'], ['ᛗ', 'm', 'Mannaz', '만나즈'],
-      ['ᛚ', 'l', 'Laguz', '라구즈'], ['ᛜ', 'ng', 'Ingwaz', '잉와즈'], ['ᛞ', 'd', 'Dagaz', '다가즈'], ['ᛟ', 'o', 'Othala', '오탈라']
+      ['ᚠ', 'f', 'Fehu'], ['ᚢ', 'u', 'Uruz'], ['ᚦ', 'th', 'Thurisaz'], ['ᚨ', 'a', 'Ansuz'],
+      ['ᚱ', 'r', 'Raidho'], ['ᚲ', 'k', 'Kenaz'], ['ᚷ', 'g', 'Gebo'], ['ᚹ', 'w', 'Wunjo'],
+      ['ᚺ', 'h', 'Hagalaz'], ['ᚾ', 'n', 'Nauthiz'], ['ᛁ', 'i', 'Isa'], ['ᛃ', 'j/y', 'Jera'],
+      ['ᛇ', 'ei', 'Eihwaz'], ['ᛈ', 'p', 'Perthro'], ['ᛉ', 'z', 'Algiz'], ['ᛊ', 's', 'Sowilo'],
+      ['ᛏ', 't', 'Tiwaz'], ['ᛒ', 'b', 'Berkano'], ['ᛖ', 'e', 'Ehwaz'], ['ᛗ', 'm', 'Mannaz'],
+      ['ᛚ', 'l', 'Laguz'], ['ᛜ', 'ng', 'Ingwaz'], ['ᛞ', 'd', 'Dagaz'], ['ᛟ', 'o', 'Othala']
     ],
     map: {
       th: 'ᚦ', ng: 'ᛜ', ei: 'ᛇ', f: 'ᚠ', v: 'ᚠ', u: 'ᚢ', a: 'ᚨ', r: 'ᚱ', k: 'ᚲ', c: 'ᚲ', q: 'ᚲᚹ',
@@ -80,12 +81,11 @@ const RUNE_SETS = {
     }
   },
   younger: {
-    label: '젊은 푸타르크',
     runes: [
-      ['ᚠ', 'f/v', 'Fé', '페'], ['ᚢ', 'u/w', 'Úr', '우르'], ['ᚦ', 'th', 'Þurs', '수르스'], ['ᚬ', 'o', 'Óss', '오스'],
-      ['ᚱ', 'r', 'Reið', '레이드'], ['ᚴ', 'k/g', 'Kaun', '카운'], ['ᚼ', 'h', 'Hagall', '하갈'], ['ᚾ', 'n', 'Nauðr', '나우드'],
-      ['ᛁ', 'i/e', 'Íss', '이스'], ['ᛅ', 'a', 'Ár', '아르'], ['ᛋ', 's', 'Sól', '솔'], ['ᛏ', 't/d', 'Týr', '튀르'],
-      ['ᛒ', 'b/p', 'Bjarkan', '비아르칸'], ['ᛘ', 'm', 'Maðr', '마드르'], ['ᛚ', 'l', 'Lögr', '뢰그르'], ['ᛦ', 'y/r', 'Ýr', '위르']
+      ['ᚠ', 'f/v', 'Fé'], ['ᚢ', 'u/w', 'Úr'], ['ᚦ', 'th', 'Þurs'], ['ᚬ', 'o', 'Óss'],
+      ['ᚱ', 'r', 'Reið'], ['ᚴ', 'k/g', 'Kaun'], ['ᚼ', 'h', 'Hagall'], ['ᚾ', 'n', 'Nauðr'],
+      ['ᛁ', 'i/e', 'Íss'], ['ᛅ', 'a', 'Ár'], ['ᛋ', 's', 'Sól'], ['ᛏ', 't/d', 'Týr'],
+      ['ᛒ', 'b/p', 'Bjarkan'], ['ᛘ', 'm', 'Maðr'], ['ᛚ', 'l', 'Lögr'], ['ᛦ', 'y/r', 'Ýr']
     ],
     map: {
       th: 'ᚦ', f: 'ᚠ', v: 'ᚠ', u: 'ᚢ', w: 'ᚢ', o: 'ᚬ', r: 'ᚱ', k: 'ᚴ', c: 'ᚴ', q: 'ᚴ', g: 'ᚴ',
@@ -94,15 +94,14 @@ const RUNE_SETS = {
     }
   },
   futhorc: {
-    label: '앵글로색슨 푸토르크',
     runes: [
-      ['ᚠ', 'f', 'Feoh', '페오'], ['ᚢ', 'u', 'Ur', '우르'], ['ᚦ', 'th', 'Thorn', '손'], ['ᚩ', 'o', 'Os', '오스'],
-      ['ᚱ', 'r', 'Rad', '라드'], ['ᚳ', 'c/k', 'Cen', '켄'], ['ᚷ', 'g', 'Gyfu', '귀푸'], ['ᚹ', 'w', 'Wynn', '윈'],
-      ['ᚻ', 'h', 'Hægl', '하일'], ['ᚾ', 'n', 'Nyd', '뉘드'], ['ᛁ', 'i', 'Is', '이스'], ['ᛄ', 'j', 'Ger', '게르'],
-      ['ᛇ', 'eo', 'Eoh', '에오'], ['ᛈ', 'p', 'Peorð', '페오르드'], ['ᛉ', 'x', 'Eolh', '에올'], ['ᛋ', 's', 'Sigel', '시겔'],
-      ['ᛏ', 't', 'Tir', '티르'], ['ᛒ', 'b', 'Beorc', '베오르크'], ['ᛖ', 'e', 'Eh', '에'], ['ᛗ', 'm', 'Mann', '만'],
-      ['ᛚ', 'l', 'Lagu', '라구'], ['ᛝ', 'ng', 'Ing', '잉'], ['ᛟ', 'oe', 'Ethel', '에델'], ['ᛞ', 'd', 'Dæg', '다이'],
-      ['ᚪ', 'a', 'Ac', '아크'], ['ᚫ', 'ae', 'Æsc', '애시'], ['ᚣ', 'y', 'Yr', '위르'], ['ᛡ', 'io', 'Ior', '이오르'], ['ᛠ', 'ea', 'Ear', '에아르']
+      ['ᚠ', 'f', 'Feoh'], ['ᚢ', 'u', 'Ur'], ['ᚦ', 'th', 'Thorn'], ['ᚩ', 'o', 'Os'],
+      ['ᚱ', 'r', 'Rad'], ['ᚳ', 'c/k', 'Cen'], ['ᚷ', 'g', 'Gyfu'], ['ᚹ', 'w', 'Wynn'],
+      ['ᚻ', 'h', 'Hægl'], ['ᚾ', 'n', 'Nyd'], ['ᛁ', 'i', 'Is'], ['ᛄ', 'j', 'Ger'],
+      ['ᛇ', 'eo', 'Eoh'], ['ᛈ', 'p', 'Peorð'], ['ᛉ', 'x', 'Eolh'], ['ᛋ', 's', 'Sigel'],
+      ['ᛏ', 't', 'Tir'], ['ᛒ', 'b', 'Beorc'], ['ᛖ', 'e', 'Eh'], ['ᛗ', 'm', 'Mann'],
+      ['ᛚ', 'l', 'Lagu'], ['ᛝ', 'ng', 'Ing'], ['ᛟ', 'oe', 'Ethel'], ['ᛞ', 'd', 'Dæg'],
+      ['ᚪ', 'a', 'Ac'], ['ᚫ', 'ae', 'Æsc'], ['ᚣ', 'y', 'Yr'], ['ᛡ', 'io', 'Ior'], ['ᛠ', 'ea', 'Ear']
     ],
     map: {
       th: 'ᚦ', ng: 'ᛝ', eo: 'ᛇ', oe: 'ᛟ', ae: 'ᚫ', io: 'ᛡ', ea: 'ᛠ', f: 'ᚠ', v: 'ᚠ', u: 'ᚢ', o: 'ᚩ',
@@ -112,14 +111,14 @@ const RUNE_SETS = {
   }
 };
 
-for (const runeSet of Object.values(RUNE_SETS)) {
+for (const [key, runeSet] of Object.entries(RUNE_SETS)) {
+  runeSet.key = key;
   runeSet.tokens = Object.keys(runeSet.map).sort((a, b) => b.length - a.length);
 }
+const runeSetLabel = runeSet => T(`rune.set.${runeSet.key}`);
 
-const MOTION_LABELS = {
-  none: '항상 표시', draw: '획 그리기', drawGlow: '그리며 발광', fadeIn: '페이드인', fadeOut: '페이드아웃',
-  centerSpread: '중앙 퍼짐', scaleIn: '중심 확대', spinIn: '회전 등장', pulse: '맥동 발광'
-};
+const MOTION_MODES = ['none', 'draw', 'drawGlow', 'fadeIn', 'fadeOut', 'centerSpread', 'scaleIn', 'spinIn', 'pulse'];
+const motionLabel = mode => (MOTION_MODES.includes(mode) ? T(`motion.${mode}`) : String(mode));
 
 const ui = {
   tool: 'select',
@@ -265,7 +264,7 @@ function easeValue(type, t) {
     default: return t;
   }
 }
-function formatTime(seconds) { return `${Number(seconds).toFixed(2)}초`; }
+function formatTime(seconds) { return `${Number(seconds).toFixed(2)}${T('unit.sec')}`; }
 function nextFrame() { return new Promise(resolve => requestAnimationFrame(resolve)); }
 
 function defaultStyle(overrides = {}) {
@@ -319,7 +318,7 @@ function pathPoint(x, y, inPoint = null, outPoint = null, smooth = false) {
 function createPathElement(points, options = {}) {
   return {
     id: uid('path'),
-    name: options.name || '경로',
+    name: options.name || T('name.path'),
     type: 'path',
     visible: true,
     locked: false,
@@ -334,7 +333,7 @@ function createPathElement(points, options = {}) {
 function createCircleElement(x, y, rx, ry = rx, options = {}) {
   return {
     id: uid('circle'),
-    name: options.name || '원',
+    name: options.name || T('name.circle'),
     type: 'circle',
     visible: true,
     locked: false,
@@ -349,7 +348,7 @@ function createCircleElement(x, y, rx, ry = rx, options = {}) {
 function createTextElement(x, y, text = 'ᚱ', options = {}) {
   return {
     id: uid('text'),
-    name: options.name || '룬 문자',
+    name: options.name || T('name.text'),
     type: 'text',
     visible: true,
     locked: false,
@@ -383,7 +382,7 @@ function starPoints(cx, cy, outer, inner, count, rotation = -Math.PI / 2) {
   return points;
 }
 
-function baseProject(name = '새 마법진', width = 1000, height = 1000) {
+function baseProject(name = T('name.newProject'), width = 1000, height = 1000) {
   return {
     version: PROJECT_VERSION,
     document: { name, width, height, background: '#070A17', transparent: false },
@@ -396,43 +395,43 @@ function baseProject(name = '새 마법진', width = 1000, height = 1000) {
 }
 
 function createClassicProject() {
-  const p = baseProject('고전 마법진', 1000, 1000);
+  const p = baseProject(T('name.classicProject'), 1000, 1000);
   p.symmetry.count = 12;
   const c = { x: 500, y: 500 };
   const outer = createCircleElement(c.x, c.y, 378, 378, {
-    name: '외곽 고리', symmetry: false,
+    name: T('name.classic.outerRing'), symmetry: false,
     style: { stroke: '#79E7FF', strokeWidth: 8, glowBlur: 34, glowStrength: 1.35 },
     animation: { mode: 'drawGlow', start: 0, duration: 1.15 }
   });
   const outer2 = createCircleElement(c.x, c.y, 354, 354, {
-    name: '외곽 보조선', symmetry: false,
+    name: T('name.classic.outerGuide'), symmetry: false,
     style: { stroke: '#7E7CFF', strokeWidth: 2.5, glowColor: '#7E7CFF', glowBlur: 18, dash: [13, 8] },
     animation: { mode: 'draw', start: .18, duration: 1.25 }
   });
   const inner = createCircleElement(c.x, c.y, 255, 255, {
-    name: '내부 고리', symmetry: false,
+    name: T('name.classic.innerRing'), symmetry: false,
     style: { stroke: '#C7B4FF', strokeWidth: 4, glowColor: '#9E83FF', glowBlur: 22 },
     animation: { mode: 'centerSpread', start: .45, duration: .85 }
   });
   const star = createPathElement(starPoints(c.x, c.y, 246, 96, 6), {
-    name: '중앙 육망 문양', symmetry: false, closed: true,
+    name: T('name.classic.hexagram'), symmetry: false, closed: true,
     style: { stroke: '#8CEBFF', strokeWidth: 5, glowBlur: 26, fillEnabled: true, fill: '#5E4FFF12' },
     animation: { mode: 'drawGlow', start: .72, duration: 1.3 }
   });
   const spoke = createPathElement([
     pathPoint(500, 170), pathPoint(500, 128), pathPoint(520, 146), pathPoint(500, 95), pathPoint(480, 146), pathPoint(500, 128)
   ], {
-    name: '방사 룬 장식', symmetry: true, closed: false,
+    name: T('name.classic.radialRunes'), symmetry: true, closed: false,
     style: { stroke: '#B8F3FF', strokeWidth: 4, glowBlur: 20 },
     animation: { mode: 'drawGlow', start: 1.05, duration: .75, copyStagger: .055 }
   });
   const node = createCircleElement(500, 130, 7, 7, {
-    name: '방사 보석점', symmetry: true,
+    name: T('name.classic.radialGems'), symmetry: true,
     style: { stroke: '#FFFFFF', strokeWidth: 2, fillEnabled: true, fill: '#7FEAFF', glowBlur: 28, glowStrength: 1.9 },
     animation: { mode: 'scaleIn', start: 1.25, duration: .45, copyStagger: .045 }
   });
   const center = createCircleElement(c.x, c.y, 48, 48, {
-    name: '중앙 핵', symmetry: false,
+    name: T('name.classic.core'), symmetry: false,
     style: { stroke: '#FFFFFF', strokeWidth: 3, fillEnabled: true, fill: '#8C76FF44', glowColor: '#9B83FF', glowBlur: 44, glowStrength: 2 },
     animation: { mode: 'pulse', start: 1.8, duration: 1.2 }
   });
@@ -442,23 +441,23 @@ function createClassicProject() {
 }
 
 function createRuneProject() {
-  const p = baseProject('룬 휠', 1000, 1000);
+  const p = baseProject(T('name.runeProject'), 1000, 1000);
   p.document.background = '#100711';
   p.symmetry.count = 10;
   const colors = { stroke: '#FF9EEA', glowColor: '#FF58D0', shadowColor: '#C52E9E' };
   p.elements.push(
-    createCircleElement(500, 500, 388, 388, { name: '바깥 원', style: { ...colors, strokeWidth: 7, glowBlur: 34 }, animation: { mode: 'drawGlow', start: 0, duration: 1 } }),
-    createCircleElement(500, 500, 308, 308, { name: '룬 원', style: { ...colors, strokeWidth: 3, glowBlur: 18, dash: [4, 10] }, animation: { mode: 'draw', start: .25, duration: 1.2 } }),
-    createPathElement(regularPolygonPoints(500, 500, 292, 5), { name: '오각 결계', symmetry: false, closed: true, style: { ...colors, strokeWidth: 5, fillEnabled: true, fill: '#E945C010' }, animation: { mode: 'drawGlow', start: .65, duration: 1.3 } }),
-    createTextElement(500, 162, 'ᛟ', { name: '룬 문자', symmetry: true, fontSize: 52, style: { ...colors, fill: '#FFD4F6', stroke: '#FFD4F6' }, animation: { mode: 'fadeIn', start: 1.15, duration: .55, copyStagger: .08 } }),
-    createCircleElement(500, 500, 74, 74, { name: '핵', style: { ...colors, strokeWidth: 3, fillEnabled: true, fill: '#FF64D944', glowBlur: 55, glowStrength: 2.1 }, animation: { mode: 'pulse', start: 1.9, duration: 1 } })
+    createCircleElement(500, 500, 388, 388, { name: T('name.rune.outerCircle'), style: { ...colors, strokeWidth: 7, glowBlur: 34 }, animation: { mode: 'drawGlow', start: 0, duration: 1 } }),
+    createCircleElement(500, 500, 308, 308, { name: T('name.rune.runeCircle'), style: { ...colors, strokeWidth: 3, glowBlur: 18, dash: [4, 10] }, animation: { mode: 'draw', start: .25, duration: 1.2 } }),
+    createPathElement(regularPolygonPoints(500, 500, 292, 5), { name: T('name.rune.pentagon'), symmetry: false, closed: true, style: { ...colors, strokeWidth: 5, fillEnabled: true, fill: '#E945C010' }, animation: { mode: 'drawGlow', start: .65, duration: 1.3 } }),
+    createTextElement(500, 162, 'ᛟ', { name: T('name.rune.glyph'), symmetry: true, fontSize: 52, style: { ...colors, fill: '#FFD4F6', stroke: '#FFD4F6' }, animation: { mode: 'fadeIn', start: 1.15, duration: .55, copyStagger: .08 } }),
+    createCircleElement(500, 500, 74, 74, { name: T('name.rune.core'), style: { ...colors, strokeWidth: 3, fillEnabled: true, fill: '#FF64D944', glowBlur: 55, glowStrength: 2.1 }, animation: { mode: 'pulse', start: 1.9, duration: 1 } })
   );
   p.selectedId = p.elements[3].id;
   return p;
 }
 
 function createSigilProject() {
-  const p = baseProject('빛나는 사인', 1200, 600);
+  const p = baseProject(T('name.sigilProject'), 1200, 600);
   p.document.transparent = true;
   p.document.background = '#0B0D18';
   p.symmetry.enabled = false;
@@ -474,7 +473,7 @@ function createSigilProject() {
   ];
   const smooth = catmullRomAnchors(points.map(p => ({ x: p.x, y: p.y })), false, .9);
   p.elements.push(createPathElement(smooth, {
-    name: '사인 획', symmetry: false,
+    name: T('name.sigil.stroke'), symmetry: false,
     style: { stroke: '#F4F6FF', strokeWidth: 16, lineCap: 'round', lineJoin: 'round', glowColor: '#8774FF', glowBlur: 34, glowStrength: 1.7, shadowColor: '#442BB8', shadowBlur: 8, blendMode: 'screen' },
     animation: { mode: 'drawGlow', start: .15, duration: 2.15, easing: 'easeInOut' }
   }));
@@ -483,13 +482,13 @@ function createSigilProject() {
 }
 
 function migrateProject(raw) {
-  if (!raw || typeof raw !== 'object') throw new Error('프로젝트 데이터가 올바르지 않습니다.');
+  if (!raw || typeof raw !== 'object') throw new Error(T('msg.invalidProject'));
   const migrated = deepClone(raw);
   migrated.version = PROJECT_VERSION;
-  migrated.document ||= { name: '불러온 마법진', width: 1000, height: 1000, background: '#070A17', transparent: false };
+  migrated.document ||= { name: T('name.loadedProject'), width: 1000, height: 1000, background: '#070A17', transparent: false };
   migrated.document.width = clamp(Number(migrated.document.width) || 1000, 64, 4096);
   migrated.document.height = clamp(Number(migrated.document.height) || 1000, 64, 4096);
-  migrated.document.name ||= '불러온 마법진';
+  migrated.document.name ||= T('name.loadedProject');
   migrated.document.background = parseHexColor(migrated.document.background || '#070A17').slice(0, 7);
   migrated.document.transparent = Boolean(migrated.document.transparent);
   migrated.symmetry = { enabled: true, count: 8, mirror: false, centerX: migrated.document.width / 2, centerY: migrated.document.height / 2, offset: 0, ...(migrated.symmetry || {}) };
@@ -498,7 +497,7 @@ function migrateProject(raw) {
   migrated.elements = Array.isArray(migrated.elements) ? migrated.elements : [];
   for (const el of migrated.elements) {
     el.id ||= uid(el.type || 'el');
-    el.name ||= el.type === 'circle' ? '원' : el.type === 'text' ? '문자' : '경로';
+    el.name ||= el.type === 'circle' ? T('name.circle') : el.type === 'text' ? T('name.textShort') : T('name.path');
     el.visible = el.visible !== false;
     el.locked = Boolean(el.locked);
     el.symmetry = el.symmetry !== false;
@@ -560,13 +559,13 @@ function clearElementSelection(render = true) {
 
 function selectAllVisibleElements() {
   const elements = project.elements.filter(el => el.visible && !el.locked && isLayoutElement(el));
-  if (!elements.length) { toast('보이는 잠금 해제 요소가 없습니다.'); return; }
+  if (!elements.length) { toast(T('msg.noSelectableElements')); return; }
   const current = selectedElement();
   const primary = current && elements.includes(current) ? current.id : elements.at(-1).id;
   setElementSelection(elements.map(el => el.id), primary, primary);
   ui.selectedNode = null;
   refreshAll();
-  toast(`${elements.length}개 작업 가능 요소를 선택했습니다.`, 'success');
+  toast(T('msg.selectedAll', elements.length), 'success');
 }
 
 function setDirty() {
@@ -609,14 +608,14 @@ function undo() {
   future.push(snapshotProject());
   project = migrateProject(JSON.parse(history.pop()));
   ui.draft = null; ui.drag = null; ui.selectedNode = null;
-  setDirty(); refreshAll(); updateUndoRedoButtons(); toast('실행을 취소했습니다.');
+  setDirty(); refreshAll(); updateUndoRedoButtons(); toast(T('msg.undone'));
 }
 function redo() {
   if (!future.length) return;
   history.push(snapshotProject());
   project = migrateProject(JSON.parse(future.pop()));
   ui.draft = null; ui.drag = null; ui.selectedNode = null;
-  setDirty(); refreshAll(); updateUndoRedoButtons(); toast('작업을 다시 적용했습니다.');
+  setDirty(); refreshAll(); updateUndoRedoButtons(); toast(T('msg.redone'));
 }
 function updateUndoRedoButtons() {
   $('#undoBtn').disabled = history.length === 0;
@@ -1585,7 +1584,7 @@ function updateZoomLabel() { dom.zoomLabel.textContent = `${Math.round(ui.zoom *
 
 // ---------- Snapping, hit testing, and editing ----------
 
-function updateSnapBadge(screen, label = '스냅') {
+function updateSnapBadge(screen, label = T('snap.badge')) {
   if (!screen || !ui.snapPoint) {
     dom.snapBadge.hidden = true;
     return;
@@ -1612,13 +1611,13 @@ function snapDocPoint(rawPoint, options = {}) {
 
   if (snap.grid) {
     const size = Math.max(2, Number(snap.gridSize) || 25);
-    add({ x: Math.round(rawPoint.x / size) * size, y: Math.round(rawPoint.y / size) * size }, '격자');
+    add({ x: Math.round(rawPoint.x / size) * size, y: Math.round(rawPoint.y / size) * size }, T('snap.grid'));
   }
   if (snap.center) {
     const cx = project.symmetry.centerX, cy = project.symmetry.centerY;
-    add({ x: cx, y: rawPoint.y }, '중심 X');
-    add({ x: rawPoint.x, y: cy }, '중심 Y');
-    add({ x: cx, y: cy }, '중심');
+    add({ x: cx, y: rawPoint.y }, T('snap.centerX'));
+    add({ x: rawPoint.x, y: cy }, T('snap.centerY'));
+    add({ x: cx, y: cy }, T('snap.center'));
   }
   if (snap.radial && project.symmetry.enabled) {
     const cx = project.symmetry.centerX, cy = project.symmetry.centerY;
@@ -1630,7 +1629,7 @@ function snapDocPoint(rawPoint, options = {}) {
     const step = Math.PI * 2 / count;
     const nearest = base + Math.round((angle - base) / step) * step;
     const projected = { x: cx + Math.cos(nearest) * radius, y: cy + Math.sin(nearest) * radius };
-    add(projected, '대칭선');
+    add(projected, T('snap.guide'));
   }
   if (snap.angles && options.anchor) {
     const dx = rawPoint.x - options.anchor.x, dy = rawPoint.y - options.anchor.y;
@@ -1740,7 +1739,7 @@ function finishPenPath(closed = false) {
   pushHistory();
   const sourceStyle = selectedElement()?.style ? deepClone(selectedElement().style) : defaultStyle();
   const el = createPathElement(draft.points, {
-    name: closed ? '닫힌 문양' : '마법 획', closed, symmetry: true,
+    name: closed ? T('name.closedShape') : T('name.stroke'), closed, symmetry: true,
     style: sourceStyle,
     animation: { mode: 'drawGlow', start: Math.min(project.animation.duration - .2, project.elements.length * .08), duration: 1.1 }
   });
@@ -1749,13 +1748,13 @@ function finishPenPath(closed = false) {
   ui.selectedNode = { elementId: el.id, index: el.points.length - 1 };
   ui.draft = null;
   setDirty(); refreshAll();
-  status('경로가 추가되었습니다.');
+  status(T('msg.pathAdded'));
 }
 
 function cancelDraft() {
   if (!ui.draft) return;
   ui.draft = null; ui.drag = null; ui.snapPoint = null; updateSnapBadge(null); renderEditor();
-  status('그리기를 취소했습니다.');
+  status(T('msg.drawCancelled'));
 }
 
 function addFreehandPath(points) {
@@ -1767,7 +1766,7 @@ function addFreehandPath(points) {
   const sourceStyle = selectedElement()?.style ? deepClone(selectedElement().style) : defaultStyle();
   sourceStyle.lineCap = 'round'; sourceStyle.lineJoin = 'round';
   const el = createPathElement(anchors, {
-    name: project.symmetry.enabled ? '대칭 자유 획' : '자유 획', symmetry: project.symmetry.enabled,
+    name: project.symmetry.enabled ? T('name.symFreehand') : T('name.freehand'), symmetry: project.symmetry.enabled,
     style: sourceStyle,
     animation: { mode: 'drawGlow', start: Math.min(project.animation.duration - .2, project.elements.length * .08), duration: 1.25 }
   });
@@ -1781,18 +1780,18 @@ function makeDraftShape(tool, start, current, event = {}) {
   const rotation = Math.atan2(dy, dx);
   let el;
   if (tool === 'line') {
-    el = createPathElement([pathPoint(start.x, start.y), pathPoint(current.x, current.y)], { name: '직선', symmetry: true });
+    el = createPathElement([pathPoint(start.x, start.y), pathPoint(current.x, current.y)], { name: T('name.line'), symmetry: true });
   } else if (tool === 'circle') {
     if (event.altKey) {
       const cx = (start.x + current.x) / 2, cy = (start.y + current.y) / 2;
-      el = createCircleElement(cx, cy, Math.abs(current.x - start.x) / 2, Math.abs(current.y - start.y) / 2, { name: '타원', symmetry: false });
+      el = createCircleElement(cx, cy, Math.abs(current.x - start.x) / 2, Math.abs(current.y - start.y) / 2, { name: T('name.ellipse'), symmetry: false });
     } else {
-      el = createCircleElement(start.x, start.y, radius, radius, { name: '원', symmetry: false });
+      el = createCircleElement(start.x, start.y, radius, radius, { name: T('name.circle'), symmetry: false });
     }
   } else if (tool === 'polygon') {
-    el = createPathElement(regularPolygonPoints(start.x, start.y, radius, ui.polygonSides, rotation), { name: `${ui.polygonSides}각형`, closed: true, symmetry: true });
+    el = createPathElement(regularPolygonPoints(start.x, start.y, radius, ui.polygonSides, rotation), { name: T('name.polygon', ui.polygonSides), closed: true, symmetry: true });
   } else {
-    el = createPathElement(starPoints(start.x, start.y, radius, radius * ui.starInner, ui.starPoints, rotation), { name: `${ui.starPoints}각 별`, closed: true, symmetry: true });
+    el = createPathElement(starPoints(start.x, start.y, radius, radius * ui.starInner, ui.starPoints, rotation), { name: T('name.star', ui.starPoints), closed: true, symmetry: true });
   }
   const sourceStyle = selectedElement()?.style ? deepClone(selectedElement().style) : defaultStyle();
   el.style = sourceStyle;
@@ -1858,7 +1857,7 @@ function deleteSelected() {
   const nextId = project.elements[Math.min(Math.max(0, index), project.elements.length - 1)]?.id || null;
   setElementSelection(nextId ? [nextId] : [], nextId, nextId);
   ui.selectedNode = null; setDirty(); refreshAll();
-  toast(selected.length === 1 ? `“${selected[0].name}” 요소를 삭제했습니다.` : `${selected.length}개 요소를 삭제했습니다.`);
+  toast(selected.length === 1 ? T('msg.deletedOne', selected[0].name) : T('msg.deletedMany', selected.length));
 }
 
 function duplicateSelected() {
@@ -1875,7 +1874,7 @@ function duplicateSelected() {
     if (!selectedIds.has(el.id)) continue;
     const copy = deepClone(el);
     copy.id = uid(el.type);
-    copy.name = `${el.name} 복사본`;
+    copy.name = T('name.copy', el.name);
     moveElement(copy, 18, 18);
     copy.animation.start = Math.min(project.animation.duration, Number(copy.animation.start) + .1);
     nextElements.push(copy); copies.push(copy); primaryCopies.set(el.id, copy.id);
@@ -1884,7 +1883,7 @@ function duplicateSelected() {
   const nextPrimaryId = primaryCopies.get(primaryId) || copies.at(-1)?.id || null;
   setElementSelection(copies.map(el => el.id), nextPrimaryId, nextPrimaryId);
   setDirty(); refreshAll();
-  toast(copies.length === 1 ? '요소를 복제했습니다.' : `${copies.length}개 요소를 복제했습니다.`, 'success');
+  toast(copies.length === 1 ? T('msg.duplicatedOne') : T('msg.duplicatedMany', copies.length), 'success');
 }
 
 function pointerDown(event) {
@@ -2156,14 +2155,15 @@ function renderRunePalette() {
   if (!palette) return;
   const runeSet = selectedRuneSet();
   const query = String($('#runeSearchInput')?.value || '').trim().toLocaleLowerCase('ko-KR');
-  const runes = runeSet.runes.filter(([glyph, sound, name, korean]) => {
+  const runes = runeSet.runes.filter(([glyph, sound, name]) => {
     if (!query) return true;
-    return `${glyph} ${sound} ${name} ${korean}`.toLocaleLowerCase('ko-KR').includes(query);
+    return `${glyph} ${sound} ${name} ${I18N.runeReading(name)}`.toLocaleLowerCase('ko-KR').includes(query);
   });
-  palette.innerHTML = runes.length ? runes.map(([glyph, sound, name, korean], index) => (
-    `<button class="rune-button" type="button" tabindex="${index === 0 ? 0 : -1}" data-rune="${escapeHtml(glyph)}" title="${escapeHtml(`${name} · ${korean} · ${sound}`)}" aria-label="${escapeHtml(`${name}, ${korean}, ${sound}, ${glyph}`)}"><span class="rune-glyph">${escapeHtml(glyph)}</span><small>${escapeHtml(sound)}</small></button>`
-  )).join('') : '<div class="rune-empty">일치하는 룬이 없습니다.</div>';
-  $('#runePaletteStatus').textContent = `${runeSet.label} · ${runes.length}자 표시`;
+  palette.innerHTML = runes.length ? runes.map(([glyph, sound, name], index) => {
+    const reading = I18N.runeReading(name);
+    return `<button class="rune-button" type="button" tabindex="${index === 0 ? 0 : -1}" data-rune="${escapeHtml(glyph)}" title="${escapeHtml(`${name} · ${reading} · ${sound}`)}" aria-label="${escapeHtml(`${name}, ${reading}, ${sound}, ${glyph}`)}"><span class="rune-glyph">${escapeHtml(glyph)}</span><small>${escapeHtml(sound)}</small></button>`;
+  }).join('') : `<div class="rune-empty">${escapeHtml(T('rune.palette.empty'))}</div>`;
+  $('#runePaletteStatus').textContent = T('rune.palette.status', runeSetLabel(runeSet), runes.length);
 }
 
 function updateRuneConversion() {
@@ -2185,7 +2185,7 @@ function rememberTextSelection() {
 function applyRuneText(nextText, caret, message) {
   const el = selectedElement();
   if (!el || el.type !== 'text') {
-    toast('먼저 문자·룬 요소를 선택해 주세요.');
+    toast(T('msg.selectTextFirst'));
     return;
   }
   if (nextText === String(el.text ?? '')) return;
@@ -2205,14 +2205,14 @@ function insertRuneText(text) {
   if (!text) return;
   const el = selectedElement();
   if (!el || el.type !== 'text') {
-    toast('먼저 문자·룬 요소를 선택해 주세요.');
+    toast(T('msg.selectTextFirst'));
     return;
   }
   const current = String(el.text ?? '');
   const start = clamp(ui.textSelectionStart, 0, current.length);
   const end = clamp(ui.textSelectionEnd, start, current.length);
   const next = current.slice(0, start) + text + current.slice(end);
-  applyRuneText(next, start + text.length, '룬 문자를 입력했습니다.');
+  applyRuneText(next, start + text.length, T('msg.runeInserted'));
 }
 
 function wireRuneAssistant() {
@@ -2274,12 +2274,12 @@ function wireRuneAssistant() {
   });
   $('#replaceWithRunesBtn').addEventListener('click', () => {
     const converted = updateRuneConversion();
-    if (!converted) { toast('변환할 라틴 문자를 입력해 주세요.'); return; }
-    applyRuneText(converted, converted.length, '변환한 룬으로 본문을 교체했습니다.');
+    if (!converted) { toast(T('msg.enterLatin')); return; }
+    applyRuneText(converted, converted.length, T('msg.runeReplaced'));
   });
   $('#insertRunesBtn').addEventListener('click', () => {
     const converted = updateRuneConversion();
-    if (!converted) { toast('변환할 라틴 문자를 입력해 주세요.'); return; }
+    if (!converted) { toast(T('msg.enterLatin')); return; }
     insertRuneText(converted);
   });
   renderRunePalette();
@@ -2292,8 +2292,8 @@ function setTool(tool, preserveDraft = false) {
   ui.previousTool = ui.tool;
   ui.tool = tool;
   $$('.tool-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
-  dom.activeToolName.textContent = TOOL_META[tool].name;
-  dom.toolHint.textContent = TOOL_META[tool].hint;
+  dom.activeToolName.textContent = toolName(tool);
+  dom.toolHint.textContent = toolHint(tool);
   dom.canvas.style.cursor = TOOL_META[tool].cursor;
   renderToolOptions();
   renderEditor();
@@ -2302,19 +2302,19 @@ function setTool(tool, preserveDraft = false) {
 function renderToolOptions() {
   const tool = ui.tool;
   if (tool === 'pen') {
-    dom.toolOptions.innerHTML = `<button class="ui-btn tiny" data-tool-action="finish">경로 완성</button><button class="ui-btn tiny" data-tool-action="close">닫아서 완성</button><span class="mini-note">점 드래그 = 곡선</span>`;
+    dom.toolOptions.innerHTML = `<button class="ui-btn tiny" data-tool-action="finish">${escapeHtml(T('toolOpt.finishPath'))}</button><button class="ui-btn tiny" data-tool-action="close">${escapeHtml(T('toolOpt.closePath'))}</button><span class="mini-note">${escapeHtml(T('toolOpt.penNote'))}</span>`;
   } else if (tool === 'freehand') {
-    dom.toolOptions.innerHTML = `<label>정리 강도 <input id="freehandToleranceOption" type="range" min="0.5" max="8" step="0.1" value="${ui.freehandTolerance}"><output>${ui.freehandTolerance.toFixed(1)}</output></label>`;
+    dom.toolOptions.innerHTML = `<label>${escapeHtml(T('toolOpt.simplify'))} <input id="freehandToleranceOption" type="range" min="0.5" max="8" step="0.1" value="${ui.freehandTolerance}"><output>${ui.freehandTolerance.toFixed(1)}</output></label>`;
   } else if (tool === 'polygon') {
-    dom.toolOptions.innerHTML = `<label>꼭짓점 <input id="polygonSidesOption" type="number" min="3" max="32" step="1" value="${ui.polygonSides}"></label>`;
+    dom.toolOptions.innerHTML = `<label>${escapeHtml(T('toolOpt.polygonSides'))} <input id="polygonSidesOption" type="number" min="3" max="32" step="1" value="${ui.polygonSides}"></label>`;
   } else if (tool === 'star') {
-    dom.toolOptions.innerHTML = `<label>별 꼭짓점 <input id="starPointsOption" type="number" min="3" max="24" step="1" value="${ui.starPoints}"></label><label>안쪽 비율 <input id="starInnerOption" type="range" min="0.05" max="0.95" step="0.01" value="${ui.starInner}"><output>${Math.round(ui.starInner * 100)}%</output></label>`;
+    dom.toolOptions.innerHTML = `<label>${escapeHtml(T('toolOpt.starPoints'))} <input id="starPointsOption" type="number" min="3" max="24" step="1" value="${ui.starPoints}"></label><label>${escapeHtml(T('toolOpt.starInner'))} <input id="starInnerOption" type="range" min="0.05" max="0.95" step="0.01" value="${ui.starInner}"><output>${Math.round(ui.starInner * 100)}%</output></label>`;
   } else if (tool === 'select') {
-    dom.toolOptions.innerHTML = `<button class="ui-btn tiny" data-tool-action="copy-style">서식 복사</button><button class="ui-btn tiny" data-tool-action="paste-style" ${ui.clipboardStyle ? '' : 'disabled'}>서식 붙여넣기</button>`;
+    dom.toolOptions.innerHTML = `<button class="ui-btn tiny" data-tool-action="copy-style">${escapeHtml(T('toolOpt.copyStyle'))}</button><button class="ui-btn tiny" data-tool-action="paste-style" ${ui.clipboardStyle ? '' : 'disabled'}>${escapeHtml(T('toolOpt.pasteStyle'))}</button>`;
   } else if (tool === 'circle') {
-    dom.toolOptions.innerHTML = `<span class="mini-note">Alt+드래그: 시작점과 끝점을 대각선으로 하는 타원</span>`;
+    dom.toolOptions.innerHTML = `<span class="mini-note">${escapeHtml(T('toolOpt.circleNote'))}</span>`;
   } else if (tool === 'text') {
-    dom.toolOptions.innerHTML = `<label>기본 글꼴 <input id="fontPresetOption" type="text" value="${escapeHtml(ui.fontPreset)}" placeholder="serif"></label>`;
+    dom.toolOptions.innerHTML = `<label>${escapeHtml(T('toolOpt.fontPreset'))} <input id="fontPresetOption" type="text" value="${escapeHtml(ui.fontPreset)}" placeholder="serif"></label>`;
   } else dom.toolOptions.innerHTML = '';
 }
 
@@ -2334,8 +2334,8 @@ function updateLayerSelectionOnly() {
   const el = selectedElement();
   const selected = selectedElements();
   dom.selectionStatus.textContent = selected.length > 1
-    ? `${selected.length}개 선택 · 기준: ${el?.name || '없음'}`
-    : el ? `${el.name} · ${el.type === 'path' ? `${el.points.length}점` : el.type === 'circle' ? '원' : '문자'}` : '선택 없음';
+    ? T('status.multiSelect', selected.length, el?.name || T('common.none'))
+    : el ? `${el.name} · ${el.type === 'path' ? T('geo.pointCount', el.points.length) : el.type === 'circle' ? T('name.circle') : T('name.textShort')}` : T('status.noSelection');
   updateAlignmentControls();
 }
 
@@ -2358,18 +2358,18 @@ function updateSelectedSwatches() {
 function renderLayers() {
   const selectedIds = reconcileElementSelection();
   if (!project.elements.length) {
-    dom.layerList.innerHTML = `<div class="selection-placeholder">아직 요소가 없습니다.</div>`;
+    dom.layerList.innerHTML = `<div class="selection-placeholder">${escapeHtml(T('layers.empty'))}</div>`;
     updateLayerSelectionOnly();
     return;
   }
   dom.layerList.innerHTML = project.elements.slice().reverse().map(el => {
-    const motion = MOTION_LABELS[el.animation.mode] || el.animation.mode;
+    const motion = motionLabel(el.animation.mode);
     const classes = `${selectedIds.has(el.id) ? 'selected' : ''} ${el.id === project.selectedId ? 'primary' : ''}`;
     return `<div class="layer-row ${classes}" data-id="${el.id}">
-      <input class="layer-select-check" type="checkbox" data-layer-action="toggle" aria-label="${escapeHtml(el.name)} 정렬 선택" ${selectedIds.has(el.id) ? 'checked' : ''} />
-      <button data-layer-action="visible" title="표시/숨김">${el.visible ? '◉' : '○'}</button>
-      <button data-layer-action="lock" title="잠금">${el.locked ? '▣' : '□'}</button>
-      <button class="layer-main" data-layer-action="select" title="${escapeHtml(el.name)}"><strong>${escapeHtml(el.name)}</strong><small>${el.id === project.selectedId && selectedIds.size > 1 ? '기준 요소 · ' : ''}${el.symmetry && project.symmetry.enabled ? `${project.symmetry.count}중 대칭 · ` : ''}${escapeHtml(motion)}</small></button>
+      <input class="layer-select-check" type="checkbox" data-layer-action="toggle" aria-label="${escapeHtml(T('layers.selectAria', el.name))}" ${selectedIds.has(el.id) ? 'checked' : ''} />
+      <button data-layer-action="visible" title="${escapeHtml(T('layers.toggleVisible'))}">${el.visible ? '◉' : '○'}</button>
+      <button data-layer-action="lock" title="${escapeHtml(T('layers.toggleLock'))}">${el.locked ? '▣' : '□'}</button>
+      <button class="layer-main" data-layer-action="select" title="${escapeHtml(el.name)}"><strong>${escapeHtml(el.name)}</strong><small>${el.id === project.selectedId && selectedIds.size > 1 ? `${escapeHtml(T('layers.keyPrefix'))} · ` : ''}${el.symmetry && project.symmetry.enabled ? `${escapeHtml(T('layers.symPrefix', project.symmetry.count))} · ` : ''}${escapeHtml(motion)}</small></button>
       <span class="layer-swatch" style="background:${colorWithoutAlpha(el.style.stroke)};color:${colorWithoutAlpha(el.style.glowColor || el.style.stroke)}"></span>
     </div>`;
   }).join('');
@@ -2505,7 +2505,7 @@ function renderTimeline() {
   const selectedIds = reconcileElementSelection();
   renderTimelineRuler();
   if (!project.elements.length) {
-    dom.timelineTracks.innerHTML = `<div class="timeline-empty">요소를 추가하면 모션 막대가 나타납니다.</div>`;
+    dom.timelineTracks.innerHTML = `<div class="timeline-empty">${escapeHtml(T('tl.empty'))}</div>`;
     ui.timelineBars = new Map();
     ui.timelinePlayheads = $$('.timeline-playhead');
     updateTimelinePlayhead();
@@ -2523,9 +2523,9 @@ function renderTimeline() {
     return `<div class="timeline-row ${classes}" data-id="${el.id}">
       <button class="timeline-name-cell" data-timeline-select="${el.id}" title="${escapeHtml(el.name)}"><span class="layer-swatch" style="background:${colorWithoutAlpha(el.style.stroke)};color:${colorWithoutAlpha(el.style.glowColor || el.style.stroke)}"></span>${escapeHtml(el.name)}</button>
       <div class="timeline-track" data-track-id="${el.id}">
-        <div class="timeline-bar ${isNone ? 'mode-none' : ''}" data-bar-id="${el.id}" style="left:${left}%;width:${width}%" title="${round(start, 2)}초부터 ${round(duration, 2)}초">
+        <div class="timeline-bar ${isNone ? 'mode-none' : ''}" data-bar-id="${el.id}" style="left:${left}%;width:${width}%" title="${escapeHtml(T('tl.barTitle', round(start, 2), round(duration, 2)))}">
           ${isNone ? '' : '<i class="timeline-handle left" data-edge="left"></i>'}
-          <span>${escapeHtml(MOTION_LABELS[a.mode] || a.mode)}</span>
+          <span>${escapeHtml(motionLabel(a.mode))}</span>
           ${isNone ? '' : '<i class="timeline-handle right" data-edge="right"></i>'}
         </div>
         <span class="timeline-playhead"></span>
@@ -2547,14 +2547,14 @@ function updateTimelineBar(el) {
   const width = clamp(duration / total * 100, .8, 100 - left);
   bar.style.left = `${left}%`;
   bar.style.width = `${width}%`;
-  bar.title = `${round(start, 2)}초부터 ${round(duration, 2)}초`;
+  bar.title = T('tl.barTitle', round(start, 2), round(duration, 2));
 }
 
 function updateTimelinePlayhead() {
   const percent = clamp((project.animation.playhead || 0) / Math.max(.001, project.animation.duration), 0, 1) * 100;
   if (!ui.timelinePlayheads.length) ui.timelinePlayheads = $$('.timeline-playhead');
   ui.timelinePlayheads.forEach(line => line.style.left = `${percent}%`);
-  dom.timeReadout.textContent = `${(project.animation.playhead || 0).toFixed(2)} / ${project.animation.duration.toFixed(2)}초`;
+  dom.timeReadout.textContent = T('tl.readout', (project.animation.playhead || 0).toFixed(2), project.animation.duration.toFixed(2));
 }
 
 function refreshAll() {
@@ -2633,7 +2633,7 @@ function autoSequence(mode = 'layers') {
     el.animation.duration = round(Math.min(effectDuration, project.animation.duration - el.animation.start + .05), 3);
     if (el.animation.mode === 'none') el.animation.mode = el.type === 'text' ? 'fadeIn' : 'drawGlow';
   });
-  setDirty(); refreshAll(); toast(mode === 'center' ? '중앙에서 바깥 순서로 배치했습니다.' : '레이어 순서대로 배치했습니다.', 'success');
+  setDirty(); refreshAll(); toast(mode === 'center' ? T('msg.sequencedCenter') : T('msg.sequencedLayer'), 'success');
 }
 
 function reverseSequence() {
@@ -2644,7 +2644,7 @@ function reverseSequence() {
     if (el.animation.mode === 'none') continue;
     el.animation.start = round(clamp(total - (el.animation.start + el.animation.duration), 0, total), 3);
   }
-  setDirty(); refreshAll(); toast('모션 시작 순서를 반전했습니다.');
+  setDirty(); refreshAll(); toast(T('msg.sequenceReversed'));
 }
 
 // ---------- Playback, timeline interaction, project actions ----------
@@ -2768,8 +2768,8 @@ function saveProjectFile() {
   const data = JSON.stringify(project, null, 2);
   downloadBlob(new Blob([data], { type: 'application/json' }), `${safeFilename(project.document.name)}-${nowNameDate()}.arcana.json`);
   ui.projectDirty = false;
-  status('프로젝트 파일을 저장했습니다.');
-  toast('프로젝트 JSON을 저장했습니다.', 'success');
+  status(T('msg.projectSavedStatus'));
+  toast(T('msg.projectSaved'), 'success');
 }
 
 async function loadProjectFile(file) {
@@ -2782,10 +2782,10 @@ async function loadProjectFile(file) {
     ui.draft = null; ui.drag = null; ui.selectedNode = null;
     ui.projectDirty = false;
     fitView(); refreshAll();
-    toast('프로젝트를 불러왔습니다.', 'success');
+    toast(T('msg.projectLoaded'), 'success');
   } catch (error) {
     console.error(error);
-    toast(`불러오기 실패: ${error.message}`, 'error');
+    toast(T('msg.loadFailed', error.message), 'error');
   }
 }
 
@@ -2799,22 +2799,22 @@ function replaceProject(nextProject, message) {
 }
 
 function applyTemplate(type) {
-  if (type === 'classic') replaceProject(createClassicProject(), '고전 마법진 템플릿을 불러왔습니다.');
-  else if (type === 'rune') replaceProject(createRuneProject(), '룬 휠 템플릿을 불러왔습니다.');
+  if (type === 'classic') replaceProject(createClassicProject(), T('msg.templateClassic'));
+  else if (type === 'rune') replaceProject(createRuneProject(), T('msg.templateRune'));
   else if (type === 'sigil') {
-    replaceProject(createSigilProject(), '사인·시길 모드로 전환했습니다.');
+    replaceProject(createSigilProject(), T('msg.templateSigil'));
     setTool('freehand');
   } else if (type === 'blank') {
     const next = deepClone(project);
     next.elements = []; next.selectedId = null; next.animation.playhead = next.animation.duration;
-    replaceProject(next, '요소를 비운 새 캔버스를 만들었습니다.');
+    replaceProject(next, T('msg.templateBlank'));
   }
 }
 
 function newBlankProject() {
-  const p = baseProject('새 마법진', 1000, 1000);
+  const p = baseProject(T('name.newProject'), 1000, 1000);
   p.selectedId = null;
-  replaceProject(p, '새 문서를 만들었습니다.');
+  replaceProject(p, T('msg.newDocument'));
 }
 
 function openModal(dialog) {
@@ -2833,7 +2833,7 @@ function updateBackdrop() {
 
 // ---------- Export ----------
 
-class ExportCancelled extends Error { constructor() { super('내보내기가 취소되었습니다.'); this.name = 'ExportCancelled'; } }
+class ExportCancelled extends Error { constructor() { super(T('export.cancelled')); this.name = 'ExportCancelled'; } }
 
 function getExportOptions() {
   const scale = clamp(Number($('#exportScale').value) || 1, .1, 4);
@@ -2856,7 +2856,7 @@ function syncExportSettings() {
 function updateExportSizeReadout() {
   const opts = getExportOptions();
   dom.exportSizeReadout.textContent = `${opts.width.toLocaleString()} × ${opts.height.toLocaleString()} px`;
-  dom.exportPreviewLabel.textContent = `${opts.width} × ${opts.height} · ${project.animation.playhead.toFixed(2)}초`;
+  dom.exportPreviewLabel.textContent = T('export.previewLabel', opts.width, opts.height, project.animation.playhead.toFixed(2));
 }
 
 function renderToCanvas(canvas, time, options) {
@@ -2890,7 +2890,7 @@ function renderExportPreview() {
 }
 
 function canvasToBlob(canvas, type, quality) {
-  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error(`${type} 인코딩에 실패했습니다.`)), type, quality));
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error(T('export.encodeFailed', type))), type, quality));
 }
 
 function setExportProgress(value, title, detail = '') {
@@ -2909,8 +2909,8 @@ function setExportBusy(busy) {
 
 function checkExportLimits(opts, format) {
   const frameCount = Math.ceil(opts.duration * opts.fps);
-  if (opts.width > 8192 || opts.height > 8192) throw new Error('한 변은 8192px 이하로 설정해 주세요.');
-  if (frameCount > 900) throw new Error(`현재 설정은 ${frameCount}프레임입니다. 브라우저 안정성을 위해 900프레임 이하로 낮춰 주세요.`);
+  if (opts.width > 8192 || opts.height > 8192) throw new Error(T('export.tooLarge'));
+  if (frameCount > 900) throw new Error(T('export.tooManyFrames', frameCount));
   const pixelCount = opts.width * opts.height;
   const rawFrameBytes = pixelCount * 4;
   const normalizedFormat = String(format).toLowerCase();
@@ -2927,10 +2927,10 @@ function checkExportLimits(opts, format) {
     : 512 * 1024 ** 2;
   if (bytes > memoryLimit) {
     const estimateMb = Math.ceil(bytes / 1024 / 1024);
-    throw new Error(`예상 메모리 사용량이 약 ${estimateMb}MB입니다. 브라우저 안정성을 위해 배율·길이·FPS 중 하나를 낮춰 주세요.`);
+    throw new Error(T('export.tooMuchMemory', estimateMb));
   }
   if (opts.width * opts.height > 16_800_000) {
-    const ok = confirm('매우 큰 이미지입니다. 브라우저에 따라 저장 중 메모리가 부족할 수 있습니다. 계속할까요?');
+    const ok = confirm(T('export.confirmHuge'));
     if (!ok) throw new ExportCancelled();
   }
   return frameCount;
@@ -2946,17 +2946,17 @@ async function exportStatic(format, opts) {
   checkExportLimits({ ...opts, duration: 1, fps: 1 }, 'static');
   const canvas = createExportCanvas(opts);
   renderToCanvas(canvas, project.animation.playhead, { transparent: opts.transparent, readPixels: false });
-  setExportProgress(.55, '현재 프레임 인코딩', format.toUpperCase());
+  setExportProgress(.55, T('export.step.currentFrame'), format.toUpperCase());
   let blob, extension;
   if (format === 'png') {
     blob = await canvasToBlob(canvas, 'image/png'); extension = 'png';
   } else {
     blob = await canvasToBlob(canvas, 'image/webp', opts.quality / 100);
-    if (blob.type !== 'image/webp') throw new Error('이 브라우저가 정지 WebP 인코딩을 지원하지 않습니다. PNG를 이용해 주세요.');
+    if (blob.type !== 'image/webp') throw new Error(T('export.noStaticWebp'));
     extension = 'webp';
   }
   if (ui.exportAbort) throw new ExportCancelled();
-  setExportProgress(1, '저장 준비 완료', `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+  setExportProgress(1, T('export.step.ready'), `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
   downloadBlob(blob, `${safeFilename(project.document.name)}-${project.animation.playhead.toFixed(2)}s.${extension}`);
 }
 
@@ -3148,7 +3148,7 @@ async function exportGif(opts) {
       new Uint8Array([0, 8])
     );
     parts.push(gifSubBlocks(compressed));
-    setExportProgress((i + 1) / frameCount * .98, 'GIF 프레임 렌더링·인코딩', `${i + 1} / ${frameCount}`);
+    setExportProgress((i + 1) / frameCount * .98, T('export.step.gif'), `${i + 1} / ${frameCount}`);
     if (i % 2 === 0 || i === frameCount - 1) {
       await nextFrame();
       if (ui.exportAbort) throw new ExportCancelled();
@@ -3157,7 +3157,7 @@ async function exportGif(opts) {
   if (ui.exportAbort) throw new ExportCancelled();
   parts.push(new Uint8Array([0x3B]));
   const blob = new Blob(parts, { type: 'image/gif' });
-  setExportProgress(1, 'GIF 저장 준비 완료', `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+  setExportProgress(1, T('export.step.gifReady'), `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
   downloadBlob(blob, `${safeFilename(project.document.name)}.gif`);
 }
 
@@ -3219,7 +3219,7 @@ async function deflateZlib(data) {
       const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate'));
       return new Uint8Array(await new Response(stream).arrayBuffer());
     } catch (error) {
-      console.warn('CompressionStream 실패, 무압축 zlib로 전환합니다.', error);
+      console.warn(T('export.compressionFallback'), error);
     }
   }
   return zlibStore(data);
@@ -3270,14 +3270,14 @@ async function exportApng(opts) {
     if (ui.exportAbort) throw new ExportCancelled();
     if (i === 0) parts.push(pngChunk('IDAT', compressed));
     else parts.push(pngChunk('fdAT', concatBytes([uint32BE(sequence++), compressed])));
-    setExportProgress((i + 1) / frameCount * .98, 'APNG 프레임 렌더링·압축', `${i + 1} / ${frameCount}`);
+    setExportProgress((i + 1) / frameCount * .98, T('export.step.apng'), `${i + 1} / ${frameCount}`);
     await nextFrame();
     if (ui.exportAbort) throw new ExportCancelled();
   }
   if (ui.exportAbort) throw new ExportCancelled();
   parts.push(pngChunk('IEND'));
   const blob = new Blob(parts, { type: 'image/apng' });
-  setExportProgress(1, 'APNG 저장 준비 완료', `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+  setExportProgress(1, T('export.step.apngReady'), `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
   downloadBlob(blob, `${safeFilename(project.document.name)}.apng`);
 }
 
@@ -3288,21 +3288,21 @@ function webpChunk(type, data) {
 
 function extractWebpFrameData(source) {
   if (readFourCC(source, 0) !== 'RIFF' || readFourCC(source, 8) !== 'WEBP') {
-    throw new Error('브라우저가 올바른 WebP 프레임을 만들지 못했습니다.');
+    throw new Error(T('export.badWebpFrame'));
   }
   const chunks = [];
   for (let offset = 12; offset + 8 <= source.length;) {
     const type = readFourCC(source, offset);
     const size = readUint32LE(source, offset + 4);
     const paddedEnd = offset + 8 + size + (size & 1);
-    if (paddedEnd > source.length) throw new Error('WebP 프레임 데이터가 손상되었습니다.');
+    if (paddedEnd > source.length) throw new Error(T('export.corruptWebpFrame'));
     if (type === 'ALPH' || type === 'VP8 ' || type === 'VP8L') chunks.push(source.slice(offset, paddedEnd));
     offset = paddedEnd;
   }
   if (!chunks.some(chunk => {
     const type = readFourCC(chunk, 0);
     return type === 'VP8 ' || type === 'VP8L';
-  })) throw new Error('WebP 비트스트림을 찾지 못했습니다.');
+  })) throw new Error(T('export.noWebpBitstream'));
   return concatBytes(chunks);
 }
 
@@ -3325,7 +3325,7 @@ async function exportAnimatedWebp(opts) {
     renderToCanvas(canvas, i / opts.fps, { transparent: opts.transparent, readPixels: false });
     const still = await canvasToBlob(canvas, 'image/webp', opts.quality / 100);
     if (ui.exportAbort) throw new ExportCancelled();
-    if (still.type !== 'image/webp') throw new Error('이 브라우저가 WebP 인코딩을 지원하지 않습니다.');
+    if (still.type !== 'image/webp') throw new Error(T('export.noWebp'));
     const frameData = extractWebpFrameData(new Uint8Array(await still.arrayBuffer()));
     if (ui.exportAbort) throw new ExportCancelled();
     const header = concatBytes([
@@ -3335,7 +3335,7 @@ async function exportAnimatedWebp(opts) {
       new Uint8Array([0x02]) // full-frame overwrite, no disposal
     ]);
     frameChunks.push(webpChunk('ANMF', concatBytes([header, frameData])));
-    setExportProgress((i + 1) / frameCount * .92, '움직이는 WebP 프레임 인코딩', `${i + 1} / ${frameCount}`);
+    setExportProgress((i + 1) / frameCount * .92, T('export.step.webp'), `${i + 1} / ${frameCount}`);
     if (i % 2 === 0 || i === frameCount - 1) {
       await nextFrame();
       if (ui.exportAbort) throw new ExportCancelled();
@@ -3350,7 +3350,7 @@ async function exportAnimatedWebp(opts) {
   const bodyParts = [asciiBytes('WEBP'), webpChunk('VP8X', vp8x), webpChunk('ANIM', anim), ...frameChunks];
   const bodyLength = bodyParts.reduce((sum, part) => sum + part.length, 0);
   const blob = new Blob([asciiBytes('RIFF'), uint32LE(bodyLength), ...bodyParts], { type: 'image/webp' });
-  setExportProgress(1, 'WebP 저장 준비 완료', `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+  setExportProgress(1, T('export.step.webpReady'), `${(blob.size / 1024 / 1024).toFixed(2)} MB`);
   downloadBlob(blob, `${safeFilename(project.document.name)}.webp`);
 }
 
@@ -3365,13 +3365,13 @@ async function runExport(format) {
     else if (format === 'gif') await exportGif(opts);
     else if (format === 'apng') await exportApng(opts);
     else if (format === 'webp') await exportAnimatedWebp(opts);
-    toast('파일을 만들었습니다.', 'success');
+    toast(T('export.done'), 'success');
   } catch (error) {
-    if (error instanceof ExportCancelled) toast('내보내기를 취소했습니다.');
+    if (error instanceof ExportCancelled) toast(T('export.cancelledToast'));
     else {
       console.error(error);
-      toast(`내보내기 실패: ${error.message}`, 'error');
-      setExportProgress(0, '내보내기 실패', error.message);
+      toast(T('export.failed', error.message), 'error');
+      setExportProgress(0, T('export.failedTitle'), error.message);
     }
   } finally {
     ui.exportAbort = false;
@@ -3440,7 +3440,7 @@ function mutateSelectedAnimation(prop, value) {
 function smoothSelectedNode() {
   const el = selectedElement();
   if (!el || el.type !== 'path' || !ui.selectedNode || ui.selectedNode.elementId !== el.id) {
-    toast('먼저 경로의 제어점을 선택해 주세요.');
+    toast(T('msg.selectNodesFirst'));
     return;
   }
   const index = ui.selectedNode.index;
@@ -3468,7 +3468,7 @@ function smoothSelectedNode() {
 function cornerSelectedNode() {
   const el = selectedElement();
   if (!el || el.type !== 'path' || !ui.selectedNode || ui.selectedNode.elementId !== el.id) {
-    toast('먼저 경로의 제어점을 선택해 주세요.');
+    toast(T('msg.selectNodesFirst'));
     return;
   }
   const point = el.points[ui.selectedNode.index];
@@ -3494,7 +3494,7 @@ function reverseSelectedPath() {
   }
   if (oldNodeIndex != null) ui.selectedNode = { elementId: el.id, index: el.points.length - 1 - oldNodeIndex };
   invalidateElementGeometry(el);
-  setDirty(); refreshAll(); toast('획의 기록 방향을 뒤집었습니다.', 'success');
+  setDirty(); refreshAll(); toast(T('msg.pathReversed'), 'success');
 }
 
 function applyStylePreset(name) {
@@ -3527,7 +3527,7 @@ function applyStylePreset(name) {
   pushHistory();
   Object.assign(style, presets[name]);
   invalidateElementGeometry(selectedElement());
-  setDirty(); refreshAll(); toast('서식 프리셋을 적용했습니다.', 'success');
+  setDirty(); refreshAll(); toast(T('msg.stylePresetApplied'), 'success');
 }
 
 function applyMotionPreset(name) {
@@ -3543,17 +3543,15 @@ function applyMotionPreset(name) {
   pushHistory();
   Object.assign(animation, presets[name]);
   animation.duration = Math.min(animation.duration, Math.max(.05, project.animation.duration - animation.start));
-  setDirty(); refreshAll(); toast('모션 프리셋을 적용했습니다.', 'success');
+  setDirty(); refreshAll(); toast(T('msg.motionPresetApplied'), 'success');
 }
 
-const ALIGNMENT_LABELS = {
-  'align-left': '왼쪽에 정렬', 'align-center-x': '가로 중앙에 정렬', 'align-right': '오른쪽에 정렬',
-  'align-top': '위쪽에 정렬', 'align-center-y': '세로 중앙에 정렬', 'align-bottom': '아래쪽에 정렬',
-  'distribute-x': '가로 등간격으로 배치', 'distribute-y': '세로 등간격으로 배치',
-  'symmetry-center': '대칭 중심에 정렬', 'symmetry-guide': '가까운 대칭선에 정렬',
-  'symmetry-sector': '대칭 부채꼴 중앙에 정렬', 'symmetry-radius': '기준 요소 반경에 정렬',
-  'symmetry-angle-space': '각도 등간격으로 배치', 'symmetry-radius-space': '반경 등간격으로 배치'
-};
+const ALIGNMENT_ACTIONS = [
+  'align-left', 'align-center-x', 'align-right', 'align-top', 'align-center-y', 'align-bottom',
+  'distribute-x', 'distribute-y', 'symmetry-center', 'symmetry-guide', 'symmetry-sector',
+  'symmetry-radius', 'symmetry-angle-space', 'symmetry-radius-space'
+];
+const alignmentLabel = action => (ALIGNMENT_ACTIONS.includes(action) ? T(`align.action.${action}`) : '');
 
 function isLayoutElement(el) {
   return Boolean(el && (el.type !== 'path' || el.points?.length));
@@ -3585,8 +3583,8 @@ function updateAlignmentControls() {
   const keyTargets = movable.filter(el => el.id !== keyElement?.id);
   const lockedCount = selected.filter(el => el.locked).length;
   dom.alignmentSelectionCount.textContent = selected.length
-    ? `${selected.length}개 선택${lockedCount ? ` · ${movable.length}개 이동` : ''}`
-    : '0개 선택';
+    ? (lockedCount ? T('align.count.movable', selected.length, movable.length) : T('align.count', selected.length))
+    : T('align.count.none');
   $('#selectAllElementsBtn').disabled = !project.elements.some(el => el.visible && !el.locked && isLayoutElement(el));
   $('#clearElementSelectionBtn').disabled = selected.length === 0;
 
@@ -3606,30 +3604,30 @@ function updateAlignmentControls() {
     else if (action === 'symmetry-radius-space') enabled = project.symmetry.enabled && movable.length >= 3;
     button.disabled = !enabled;
     if ((action === 'symmetry-sector' || action === 'symmetry-angle-space') && project.symmetry.mirror) {
-      button.title = '좌우 반전 대칭에서는 복제본이 겹칠 수 있어 사용할 수 없습니다.';
-    } else if (ALIGNMENT_LABELS[action]) button.title = ALIGNMENT_LABELS[action];
+      button.title = T('align.mirrorDisabled.title');
+    } else if (ALIGNMENT_ACTIONS.includes(action)) button.title = alignmentLabel(action);
   });
 
   if (selected.length > 1) {
-    dom.alignmentHelp.textContent = `기준 요소: ${keyElement?.name || '없음'} · 정렬은 원본에 적용되며 잠긴 요소는 건너뜁니다.`;
+    dom.alignmentHelp.textContent = T('align.help.key', keyElement?.name || T('common.none'));
   } else if (project.symmetry.mirror) {
-    dom.alignmentHelp.textContent = 'Shift 또는 Ctrl(⌘)+클릭으로 여러 요소를 선택하세요. 좌우 반전 중에는 부채꼴·각도 배치를 제한합니다.';
+    dom.alignmentHelp.textContent = T('align.help.mirror');
   } else {
-    dom.alignmentHelp.textContent = 'Shift 또는 Ctrl(⌘)+클릭으로 여러 원본 요소를 선택하세요. 잠긴 요소는 움직이지 않습니다.';
+    dom.alignmentHelp.textContent = T('align.help.default');
   }
 }
 
 function commitAlignmentMoves(plans, label) {
   const actionable = plans.filter(plan => plan.el && Number.isFinite(plan.dx) && Number.isFinite(plan.dy) && (Math.abs(plan.dx) > 1e-7 || Math.abs(plan.dy) > 1e-7));
   if (!actionable.length) {
-    announceAlignment(plans.length ? `선택 요소가 이미 ${label} 상태입니다.` : '이동할 수 있는 선택 요소가 없습니다.');
+    announceAlignment(plans.length ? T('align.msg.already', label) : T('align.msg.nothing'));
     return false;
   }
   pushHistory();
   actionable.forEach(plan => moveElement(plan.el, plan.dx, plan.dy));
   setDirty(); refreshAll();
   const lockedCount = selectedElements().filter(el => el.locked).length;
-  announceAlignment(`${actionable.length}개 요소를 ${label}했습니다.${lockedCount ? ` 잠긴 ${lockedCount}개 요소는 유지했습니다.` : ''}`, 'success');
+  announceAlignment(lockedCount ? T('align.msg.doneLocked', actionable.length, label, lockedCount) : T('align.msg.done', actionable.length, label), 'success');
   return true;
 }
 
@@ -3645,26 +3643,26 @@ function performCartesianAlignment(action) {
   } else if (referenceMode === 'selection') {
     referenceBounds = unionBounds(selected.map(elementLayoutBounds));
   } else {
-    if (!isLayoutElement(keyElement)) { announceAlignment('기준 요소를 먼저 선택해 주세요.'); return; }
+    if (!isLayoutElement(keyElement)) { announceAlignment(T('align.msg.needKey')); return; }
     referenceBounds = elementLayoutBounds(keyElement);
     targets = movable.filter(el => el.id !== keyElement.id);
   }
-  if (!referenceBounds || !targets.length) { announceAlignment('이 기준으로 움직일 요소가 없습니다.'); return; }
+  if (!referenceBounds || !targets.length) { announceAlignment(T('align.msg.noTargets')); return; }
   const mode = action.slice('align-'.length);
   const plans = targets.map(el => ({ el, ...alignBoundsDelta(elementLayoutBounds(el), referenceBounds, mode) }));
-  const referenceLabel = referenceMode === 'canvas' ? '캔버스' : referenceMode === 'selection' ? '선택 영역' : `기준 요소 “${keyElement.name}”`;
-  commitAlignmentMoves(plans, `${referenceLabel} ${ALIGNMENT_LABELS[action]}`);
+  const referenceLabel = referenceMode === 'canvas' ? T('align.ref.canvas') : referenceMode === 'selection' ? T('align.ref.selection') : T('align.ref.keyName', keyElement.name);
+  commitAlignmentMoves(plans, `${referenceLabel} ${alignmentLabel(action)}`);
 }
 
 function performDistribution(action) {
   const axis = action === 'distribute-x' ? 'x' : 'y';
   const movable = movableSelectedElements().filter(isLayoutElement);
-  if (movable.length < 3) { announceAlignment('등간격 배치에는 잠금 해제 요소가 3개 이상 필요합니다.'); return; }
+  if (movable.length < 3) { announceAlignment(T('align.msg.needThree')); return; }
   const items = movable.map(el => ({ id: el.id, bounds: elementLayoutBounds(el), order: project.elements.indexOf(el) }));
   const layout = distributeBounds(items, axis);
   const byId = new Map(movable.map(el => [el.id, el]));
   const plans = layout.map(item => ({ el: byId.get(item.id), dx: axis === 'x' ? item.delta : 0, dy: axis === 'y' ? item.delta : 0 }));
-  commitAlignmentMoves(plans, ALIGNMENT_LABELS[action]);
+  commitAlignmentMoves(plans, alignmentLabel(action));
 }
 
 function symmetryPlacement(el) {
@@ -3689,12 +3687,12 @@ function polarDisplayPoint(center, angle, radius) {
 }
 
 function performSymmetryAlignment(action) {
-  if (!project.symmetry.enabled) { announceAlignment('문서 탭에서 대칭자를 먼저 켜 주세요.'); return; }
+  if (!project.symmetry.enabled) { announceAlignment(T('align.msg.needSymmetry')); return; }
   if (project.symmetry.mirror && (action === 'symmetry-sector' || action === 'symmetry-angle-space')) {
-    announceAlignment('좌우 반전 대칭에서는 복제본 겹침을 막기 위해 이 배치를 사용할 수 없습니다.'); return;
+    announceAlignment(T('align.msg.mirrorBlocked')); return;
   }
   const movable = movableSelectedElements().filter(isLayoutElement);
-  if (!movable.length) { announceAlignment('이동할 수 있는 선택 요소가 없습니다.'); return; }
+  if (!movable.length) { announceAlignment(T('align.msg.nothing')); return; }
   const placements = movable.map(symmetryPlacement);
   const center = { x: project.symmetry.centerX, y: project.symmetry.centerY };
   const baseAngle = rad(project.symmetry.offset || 0) - Math.PI / 2;
@@ -3711,12 +3709,12 @@ function performSymmetryAlignment(action) {
     });
   } else if (action === 'symmetry-radius') {
     const keyElement = selectedElement();
-    if (!isLayoutElement(keyElement)) { announceAlignment('기준 요소를 먼저 선택해 주세요.'); return; }
+    if (!isLayoutElement(keyElement)) { announceAlignment(T('align.msg.needKey')); return; }
     const keyRadius = symmetryPlacement(keyElement).radius;
     plans = placements.filter(placement => placement.el.id !== keyElement.id)
       .map(placement => symmetryMovePlan(placement, polarDisplayPoint(center, placement.angle, keyRadius)));
   } else if (action === 'symmetry-angle-space') {
-    if (placements.length < 3) { announceAlignment('각도 등간격 배치에는 잠금 해제 요소가 3개 이상 필요합니다.'); return; }
+    if (placements.length < 3) { announceAlignment(T('align.msg.needThreeAngle')); return; }
     const layout = distributePolarAngles(placements.map((placement, order) => ({ id: placement.el.id, angle: placement.angle, order })));
     const byId = new Map(placements.map(placement => [placement.el.id, placement]));
     plans = layout.map(item => {
@@ -3724,7 +3722,7 @@ function performSymmetryAlignment(action) {
       return symmetryMovePlan(placement, polarDisplayPoint(center, item.angle, placement.radius));
     });
   } else if (action === 'symmetry-radius-space') {
-    if (placements.length < 3) { announceAlignment('반경 등간격 배치에는 잠금 해제 요소가 3개 이상 필요합니다.'); return; }
+    if (placements.length < 3) { announceAlignment(T('align.msg.needThreeRadius')); return; }
     const layout = distributePolarRadii(placements.map((placement, order) => ({ id: placement.el.id, radius: placement.radius, order })));
     const byId = new Map(placements.map(placement => [placement.el.id, placement]));
     plans = layout.map(item => {
@@ -3732,7 +3730,7 @@ function performSymmetryAlignment(action) {
       return symmetryMovePlan(placement, polarDisplayPoint(center, placement.angle, item.radius));
     });
   }
-  commitAlignmentMoves(plans, ALIGNMENT_LABELS[action]);
+  commitAlignmentMoves(plans, alignmentLabel(action));
 }
 
 function performAlignment(action) {
@@ -3753,7 +3751,7 @@ function moveSelectedLayer(direction) {
 
 function nudgeSelected(dx, dy, step = 1) {
   const elements = movableSelectedElements().filter(isLayoutElement);
-  if (!elements.length) { toast('이동할 수 있는 선택 요소가 없습니다. 잠금을 확인해 주세요.'); return; }
+  if (!elements.length) { toast(T('msg.nothingToMove')); return; }
   let moveX = dx * step;
   let moveY = dy * step;
   if (dx === 0 && dy === 0) {
@@ -3818,7 +3816,7 @@ function wireInspectors() {
   });
 
   // Geometry.
-  bindControl('elementName', value => { const el = selectedElement(); if (el) el.name = String(value || '이름 없는 요소'); }, {
+  bindControl('elementName', value => { const el = selectedElement(); if (el) el.name = String(value || T('name.unnamed')); }, {
     afterInput: () => afterGeometryChange({ layers: true, timeline: true })
   });
   bindControl('elementSymmetry', value => { const el = selectedElement(); if (el) el.symmetry = value; }, {
@@ -3877,8 +3875,8 @@ function wireInspectors() {
   bindControl('holdAfter', value => mutateSelectedAnimation('holdAfter', value), { afterInput: afterAnimationChange });
 
   // Document, symmetry, snapping, and timeline settings.
-  bindControl('documentName', value => { project.document.name = String(value || '새 마법진'); }, {
-    afterInput: () => { refreshInspectors(true); status(`문서: ${project.document.name}`); }
+  bindControl('documentName', value => { project.document.name = String(value || T('name.newProject')); }, {
+    afterInput: () => { refreshInspectors(true); status(T('status.documentName', project.document.name)); }
   });
   bindControl('documentWidth', value => {
     const old = project.document.width;
@@ -4020,12 +4018,12 @@ function wireDelegatedInteractions() {
     else if (action === 'close') finishPenPath(true);
     else if (action === 'copy-style') {
       const style = selectedStyle();
-      if (!style) { toast('서식을 복사할 요소를 선택해 주세요.'); return; }
-      ui.clipboardStyle = deepClone(style); renderToolOptions(); toast('서식을 복사했습니다.');
+      if (!style) { toast(T('msg.selectStyleSource')); return; }
+      ui.clipboardStyle = deepClone(style); renderToolOptions(); toast(T('msg.styleCopied'));
     } else if (action === 'paste-style') {
       const style = selectedStyle();
       if (!style || !ui.clipboardStyle) return;
-      pushHistory(); Object.assign(style, deepClone(ui.clipboardStyle)); invalidateElementGeometry(selectedElement()); setDirty(); refreshAll(); toast('서식을 붙여넣었습니다.', 'success');
+      pushHistory(); Object.assign(style, deepClone(ui.clipboardStyle)); invalidateElementGeometry(selectedElement()); setDirty(); refreshAll(); toast(T('msg.stylePasted'), 'success');
     }
   });
   dom.toolOptions.addEventListener('input', event => {
@@ -4094,7 +4092,7 @@ function wireExport() {
   });
   $('#exportQuality').addEventListener('input', event => { $('#exportQualityOutput').value = event.target.value; });
   $$('.format-btn').forEach(button => button.addEventListener('click', () => runExport(button.dataset.export)));
-  $('#cancelExportBtn').addEventListener('click', () => { ui.exportAbort = true; status('내보내기 취소 요청을 처리하고 있습니다.'); });
+  $('#cancelExportBtn').addEventListener('click', () => { ui.exportAbort = true; status(T('export.cancelling')); });
   [dom.exportDialog, dom.helpDialog, dom.licensesDialog].forEach(dialog => dialog.addEventListener('close', updateBackdrop));
 }
 
@@ -4164,6 +4162,27 @@ function restoreAutosave() {
   }
 }
 
+function wireLocale() {
+  const select = $('#localeSelect');
+  if (!select) return;
+  select.innerHTML = Object.entries(I18N.locales)
+    .map(([code, meta]) => `<option value="${escapeHtml(code)}">${escapeHtml(meta.label)}</option>`).join('');
+  select.value = I18N.locale;
+  select.addEventListener('change', () => {
+    if (I18N.setLocale(select.value)) toast(T('msg.localeChanged'), 'success');
+    else select.value = I18N.locale;
+  });
+  // Re-render every string the app builds at runtime; applyStaticDom() has
+  // already handled the markup that carries data-i18n hooks.
+  I18N.onChange(() => {
+    select.value = I18N.locale;
+    setTool(ui.tool, true);
+    renderRunePalette();
+    refreshAll();
+    updateExportPreview();
+  });
+}
+
 function initialize() {
   const restored = restoreAutosave();
   wireInspectors();
@@ -4173,6 +4192,7 @@ function initialize() {
   wireCanvas();
   wireExport();
   wireKeyboard();
+  wireLocale();
 
   const resizeObserver = new ResizeObserver(() => {
     cancelAnimationFrame(ui.resizeRaf);
@@ -4194,8 +4214,8 @@ function initialize() {
     fitView();
     updateExportPreview();
   });
-  status(restored ? '자동 저장된 프로젝트를 복원했습니다.' : '준비됨 · 펜 또는 자유 획으로 시작하세요.');
-  if (restored) setTimeout(() => toast('자동 저장된 작업을 복원했습니다.', 'success'), 300);
+  status(restored ? T('msg.autosaveRestoredStatus') : T('status.readyHint'));
+  if (restored) setTimeout(() => toast(T('msg.autosaveRestored'), 'success'), 300);
 }
 
 initialize();

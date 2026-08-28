@@ -5,6 +5,14 @@
 
 ![Magic circle Maker 미리보기](preview.png)
 
+## 표시 언어
+
+한국어와 번체 중국어를 내장하고 있으며, 오른쪽 위 언어 선택기로 즉시 전환할 수 있습니다. 선택한 언어는 브라우저 localStorage에 저장됩니다. 처음 열 때는 브라우저 언어를 따라 자동으로 정해지며, `zh-TW`·`zh-HK`·`zh-MO`와 모든 `zh-Hant-*`는 번체 중국어로, 그 밖의 경우는 한국어로 시작합니다.
+
+언어를 바꿔도 이미 만든 요소의 이름은 프로젝트 데이터이므로 만들 당시의 언어를 유지합니다. 이름은 형태 탭에서 직접 바꿀 수 있습니다.
+
+언어를 추가하려면 `i18n.js`의 `LOCALES`에 언어 코드와 표시 이름을, `MESSAGES`에 같은 키를 가진 사전을 추가하면 됩니다. 빠진 키는 한국어로 자동 대체되며 `index.html`과 `app.js`는 고칠 필요가 없습니다. `npm test`가 언어별 키 누락과 `{0}` 자리표시자 불일치를 검사합니다.
+
 ## 주요 기능
 
 ### 벡터 드로잉
@@ -156,14 +164,18 @@
 ## 파일 구성
 
 ```text
-Arcana-Studio/
+magic-circle-maker/
 ├─ index.html          # 화면 구조와 도움말·내보내기 창
 ├─ styles.css          # 반응형 UI와 편집기 스타일
+├─ i18n.js             # 언어 사전과 언어 전환 계층
 ├─ app.js              # 드로잉, 대칭, 모션, 인코더 전체 로직
+├─ tests/smoke.mjs     # 의존성 없는 스모크 검사 (언어 사전 무결성)
 ├─ preview.png         # 화면 미리보기
 ├─ README_KO.md        # 상세 한국어 설명서
+├─ README_ZHTW.md      # 상세 번체 중국어 설명서
 ├─ README.md           # 간단한 안내
 ├─ START_HERE.txt      # 최초 실행 안내
+├─ START_HERE_ZHTW.txt # 번체 중국어 최초 실행 안내
 ├─ LICENSE             # 프로그램 MIT 라이선스
 └─ package.json        # 선택적 로컬 서버 실행 정보
 ```

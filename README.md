@@ -2,6 +2,7 @@
 
 A local-first, dependency-free magic-circle and signature motion editor built with vanilla JavaScript and Canvas 2D.
 
+- Korean and Traditional Chinese interface with a live language switcher
 - Rotational symmetry and optional alternating mirror copies
 - Grid, center, radial and angular snapping
 - Bézier control-point editing and shape tools
@@ -16,7 +17,9 @@ Open `index.html` directly in a modern browser.
 
 Run `npm test` for the dependency-free smoke checks, or `npm run serve` to preview at `http://localhost:8080` when Python is installed.
 
-For the complete Korean manual, see [README_KO.md](README_KO.md).
+The UI language is picked from the browser on first run and can be changed at any time from the switcher in the top bar. Adding a language means adding one dictionary to `i18n.js` — no changes to `index.html` or `app.js`.
+
+For the complete manuals, see [README_ZHTW.md](README_ZHTW.md) (Traditional Chinese) and [README_KO.md](README_KO.md) (Korean).
 
 ## License
 
